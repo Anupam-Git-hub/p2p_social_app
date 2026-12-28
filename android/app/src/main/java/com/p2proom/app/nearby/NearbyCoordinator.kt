@@ -11,11 +11,11 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.net.wifi.WifiManager
 import android.net.wifi.WifiNetworkSpecifier
+import android.net.wifi.WpsInfo
 import android.net.wifi.p2p.WifiP2pConfig
 import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pInfo
 import android.net.wifi.p2p.WifiP2pManager
-import android.net.wifi.p2p.WifiP2pWpsInfo
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -263,7 +263,7 @@ class NearbyCoordinator(
         }
         val config = WifiP2pConfig().apply {
             deviceAddress = peerAddress
-            wps.setup = WifiP2pWpsInfo.PBC
+            wps.setup = WpsInfo.PBC
         }
         discoveredPeers[peerAddress]?.let { existing ->
             discoveredPeers[peerAddress] = existing.copy(status = "connecting")
