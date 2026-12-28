@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">P2P Room</string>
+    <string name="notif_channel_transfers">Offline Transfers</string>
+    <string name="notif_channel_transfers_desc">Progress updates for fast Wi-Fi Direct and Hotspot file transfers</string>
+</resources>

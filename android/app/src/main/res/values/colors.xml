@@ -1,0 +1,5 @@
+<resources>
+    <color name="brand_primary">#3949AB</color>
+    <color name="surface_light">#F6F8FE</color>
+    <color name="surface_dark">#0F121A</color>
+</resources>
