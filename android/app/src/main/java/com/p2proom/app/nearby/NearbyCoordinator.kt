@@ -315,18 +315,20 @@ class NearbyCoordinator(
                 object : WifiManager.LocalOnlyHotspotCallback() {
                     override fun onStarted(reservation: WifiManager.LocalOnlyHotspotReservation?) {
                         hotspotReservation = reservation
-                        val config = reservation?.softApConfiguration
-                        val ssid = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                            config?.ssid ?: "P2PRoom-Hotspot"
+                        val (ssid, pass) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            val config = reservation?.softApConfiguration
+                            @Suppress("DEPRECATION")
+                            val apSsid = config?.ssid ?: "P2PRoom-Hotspot"
+                            val apPass = config?.passphrase ?: ""
+                            apSsid to apPass
                         } else {
                             @Suppress("DEPRECATION")
-                            reservation?.wifiConfiguration?.SSID ?: "P2PRoom-Hotspot"
-                        }
-                        val pass = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                            config?.passphrase ?: ""
-                        } else {
+                            val legacyCfg = reservation?.wifiConfiguration
                             @Suppress("DEPRECATION")
-                            reservation?.wifiConfiguration?.preSharedKey ?: ""
+                            val apSsid = legacyCfg?.SSID ?: "P2PRoom-Hotspot"
+                            @Suppress("DEPRECATION")
+                            val apPass = legacyCfg?.preSharedKey ?: ""
+                            apSsid to apPass
                         }
                         val token = UUID.randomUUID().toString().replace("-", "").take(16)
                         val hostIp = findLocalHotspotIp() ?: "192.168.43.1"
