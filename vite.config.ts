@@ -19,6 +19,7 @@ export default defineConfig(({command}) => {
         }
       : undefined,
     build: {
+      target: ['chrome80', 'safari13', 'firefox78'],
       assetsInlineLimit: 100_000_000,
       cssCodeSplit: false,
       copyPublicDir: true,
@@ -228,14 +229,6 @@ export default defineConfig(({command}) => {
           const rootHtmlPath = path.resolve(import.meta.dirname, 'p2p-room.html');
           fs.writeFileSync(rootHtmlPath, standaloneHtml, 'utf8');
 
-          // Keep Android WebView bundled asset synced when /android exists
-          const androidMainDir = path.resolve(import.meta.dirname, 'android/app/src/main');
-          if (fs.existsSync(androidMainDir)) {
-            const androidAssetsDir = path.join(androidMainDir, 'assets');
-            fs.mkdirSync(androidAssetsDir, { recursive: true });
-            fs.copyFileSync(rootHtmlPath, path.join(androidAssetsDir, 'p2p-room.html'));
-          }
-
           // 2. Keep dist/index.html using external ./assets/* files with pure script-src 'self'
           let distHtml = rawHtml
             .replace(/<script\b([^>]*\bsrc=["']\.?\/[^"']+\.js["'][^>]*)><\/script>/gi, (_match, attrs: string) => {
@@ -253,6 +246,30 @@ export default defineConfig(({command}) => {
             });
           distHtml = injectCsp(distHtml, "'self'");
           fs.writeFileSync(htmlPath, distHtml, 'utf8');
+
+          // 3. Keep Android WebView assets synced from dist/ (external JS/CSS, pure script-src 'self')
+          const androidMainDir = path.resolve(import.meta.dirname, 'android/app/src/main');
+          if (fs.existsSync(androidMainDir)) {
+            const androidAssetsDir = path.join(androidMainDir, 'assets');
+            fs.rmSync(androidAssetsDir, {recursive: true, force: true});
+            fs.mkdirSync(androidAssetsDir, {recursive: true});
+            fs.cpSync(distDir, androidAssetsDir, {
+              recursive: true,
+              filter: (src) => {
+                const name = path.basename(src);
+                if (name === 'sw.js' || name === 'manifest.webmanifest') return false;
+                if (/^workbox-.*\.js$/.test(name)) return false;
+                return true;
+              },
+            });
+            const androidIndexPath = path.join(androidAssetsDir, 'index.html');
+            if (fs.existsSync(androidIndexPath)) {
+              const androidHtml = fs
+                .readFileSync(androidIndexPath, 'utf8')
+                .replace(/<link\b[^>]*rel=["']manifest["'][^>]*>\s*/gi, '');
+              fs.writeFileSync(androidIndexPath, androidHtml, 'utf8');
+            }
+          }
         },
       },
     ],

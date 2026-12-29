@@ -30,10 +30,12 @@ jobs:
       - name: Install web dependencies
         run: bun install
 
-      - name: Build web bundle & sync Android HTML asset
+      - name: Build web bundle & sync Android WebView assets
         run: |
           bun run build
           node scripts/sync-android-html.mjs
+          test -f android/app/src/main/assets/index.html
+          ls -lh android/app/src/main/assets/ android/app/src/main/assets/assets/
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4
